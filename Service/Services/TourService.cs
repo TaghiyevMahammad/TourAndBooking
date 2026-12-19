@@ -160,6 +160,19 @@ namespace Service.Services
                 throw new InvalidValueException(Messages.DestinationMustHaveLetter);
             }
 
+            foreach (char symbol in destination)
+            {
+                if (char.IsDigit(symbol))
+                {
+                    throw new InvalidValueException(Messages.DestinationHasDigit);
+                }
+
+                if (!char.IsLetter(symbol) && symbol != ' ' && symbol != '-' && symbol != '\'')
+                {
+                    throw new InvalidValueException(Messages.DestinationInvalidSymbol);
+                }
+            }
+
             if (destination.Trim().Length > MaxTextLength)
             {
                 throw new InvalidValueException(Messages.DestinationTooLong);

@@ -134,6 +134,19 @@ namespace Service.Services
                 throw new InvalidValueException(Messages.CustomerNameMustHaveLetter);
             }
 
+            foreach (char symbol in customerName)
+            {
+                if (char.IsDigit(symbol))
+                {
+                    throw new InvalidValueException(Messages.CustomerNameHasDigit);
+                }
+
+                if (!char.IsLetter(symbol) && symbol != ' ' && symbol != '-' && symbol != '\'')
+                {
+                    throw new InvalidValueException(Messages.CustomerNameInvalidSymbol);
+                }
+            }
+
             if (customerName.Trim().Length > MaxTextLength)
             {
                 throw new InvalidValueException(Messages.CustomerNameTooLong);

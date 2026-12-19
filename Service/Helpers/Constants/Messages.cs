@@ -10,6 +10,8 @@ namespace Service.Helpers.Constants
         public const string TourHasBookings = "Bu turun rezervasiyaları var, ona görə silinə bilməz. Əvvəlcə rezervasiyaları silin.";
         public const string EmptyDestination = "İstiqamət boş ola bilməz.";
         public const string DestinationMustHaveLetter = "İstiqamət ən azı 1 hərf ehtiva etməlidir.";
+        public const string DestinationHasDigit = "İstiqamətdə rəqəm ola bilməz.";
+        public const string DestinationInvalidSymbol = "İstiqamətdə yalnız hərf, boşluq, defis (-) və apostrof (') ola bilər.";
         public const string DestinationTooLong = "İstiqamət 100 simvoldan uzun ola bilməz.";
         public const string PriceMustBePositive = "Qiymət 0-dan böyük olmalıdır.";
         public const string PriceTooBig = "Qiymət 99999999,99 AZN-dən çox ola bilməz.";
@@ -19,6 +21,8 @@ namespace Service.Helpers.Constants
         public const string BookingNotFound = "Bu Id ilə rezervasiya tapılmadı.";
         public const string EmptyCustomerName = "Müştərinin adı boş ola bilməz.";
         public const string CustomerNameMustHaveLetter = "Müştərinin adı ən azı 1 hərf ehtiva etməlidir.";
+        public const string CustomerNameHasDigit = "Müştərinin adında rəqəm ola bilməz.";
+        public const string CustomerNameInvalidSymbol = "Müştərinin adında yalnız hərf, boşluq, defis (-) və apostrof (') ola bilər.";
         public const string CustomerNameTooLong = "Müştərinin adı 100 simvoldan uzun ola bilməz.";
         public const string SeatCountMustBePositive = "Yer sayı 0-dan böyük olmalıdır.";
         public const string NotEnoughSeats = "Kifayət qədər boş yer yoxdur. Boş yer: ";
