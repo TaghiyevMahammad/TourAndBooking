@@ -37,8 +37,27 @@ namespace TourAndBooking.Controllers
             }
             while (!TourExists(tourId));
 
-            string customerName = ConsoleInput.ReadText(Messages.EnterCustomerName, Messages.EmptyCustomerName);
-            int seatCount = ConsoleInput.ReadPositiveNumber(Messages.EnterSeatCount);
+            if (_tourService.GetAvailableSeats(tourId) == 0)
+            {
+                ConsolePrinter.Warning(Messages.TourIsFull);
+                return;
+            }
+
+            string customerName;
+
+            do
+            {
+                customerName = ConsoleInput.ReadText(Messages.EnterCustomerName, Messages.EmptyCustomerName);
+            }
+            while (!InputValidator.IsValid(() => _bookingService.ValidateCustomerName(customerName, tourId)));
+
+            int seatCount;
+
+            do
+            {
+                seatCount = ConsoleInput.ReadPositiveNumber(Messages.EnterSeatCount);
+            }
+            while (!InputValidator.IsValid(() => _bookingService.ValidateSeatCount(tourId, seatCount)));
 
             _bookingService.Create(tourId, customerName, seatCount);
 
@@ -90,14 +109,49 @@ namespace TourAndBooking.Controllers
             {
                 tourId = ConsoleInput.ReadOptionalId(Messages.EnterTourId);
 
-                if (tourId == null || TourExists(tourId.Value))
+                if (tourId == null)
+                {
+                    break;
+                }
+
+                int newTourId = tourId.Value;
+
+                if (TourExists(newTourId)
+                    && InputValidator.IsValid(() => _bookingService.ValidateCustomerName(booking.CustomerName, newTourId, id))
+                    && InputValidator.IsValid(() => _bookingService.ValidateSeatCount(newTourId, 1, id)))
                 {
                     break;
                 }
             }
 
-            string? customerName = ConsoleInput.ReadOptionalText(Messages.EnterCustomerName);
-            int? seatCount = ConsoleInput.ReadOptionalPositiveNumber(Messages.EnterSeatCount);
+            int finalTourId = tourId ?? booking.TourId;
+
+            string? customerName;
+
+            do
+            {
+                customerName = ConsoleInput.ReadOptionalText(Messages.EnterCustomerName);
+            }
+            while (customerName != null && !InputValidator.IsValid(() => _bookingService.ValidateCustomerName(customerName, finalTourId, id)));
+
+            int? seatCount;
+
+            while (true)
+            {
+                seatCount = ConsoleInput.ReadOptionalPositiveNumber(Messages.EnterSeatCount);
+
+                if (seatCount == null && tourId == null)
+                {
+                    break;
+                }
+
+                int seatsToCheck = seatCount ?? booking.SeatCount;
+
+                if (InputValidator.IsValid(() => _bookingService.ValidateSeatCount(finalTourId, seatsToCheck, id)))
+                {
+                    break;
+                }
+            }
 
             if (tourId == null && customerName == null && seatCount == null)
             {

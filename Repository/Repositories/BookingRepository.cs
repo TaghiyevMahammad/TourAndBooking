@@ -78,5 +78,15 @@ namespace Repository.Repositories
                 .Where(b => b.TourId == tourId && b.Status == BookingStatus.Active && b.Id != excludeBookingId)
                 .Sum(b => b.SeatCount);
         }
+
+        public bool HasActiveBooking(int tourId, string customerName, int excludeBookingId = 0)
+        {
+            using AppDbContext context = new AppDbContext();
+
+            return context.Bookings.Any(b => b.TourId == tourId
+                && b.Status == BookingStatus.Active
+                && b.CustomerName == customerName
+                && b.Id != excludeBookingId);
+        }
     }
 }

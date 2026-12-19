@@ -8,5 +8,6 @@ namespace Repository.Repositories.IRepositories
         List<Booking> SearchByCustomerName(string customerName);
         List<Booking> Filter(BookingStatus? status, DateTime? createdFrom, DateTime? createdTo, bool ascending);
         int GetActiveSeatCount(int tourId, int excludeBookingId = 0);
+        bool HasActiveBooking(int tourId, string customerName, int excludeBookingId = 0);
     }
 }

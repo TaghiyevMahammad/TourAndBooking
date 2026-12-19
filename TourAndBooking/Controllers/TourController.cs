@@ -18,10 +18,38 @@ namespace TourAndBooking.Controllers
 
         public void Create()
         {
-            string name = ConsoleInput.ReadText(Messages.EnterTourName, Messages.EmptyName);
-            string destination = ConsoleInput.ReadText(Messages.EnterDestination, Messages.EmptyDestination);
-            DateTime startDate = ConsoleInput.ReadDate(Messages.EnterStartDate);
-            decimal price = ConsoleInput.ReadPrice(Messages.EnterPrice);
+            string name;
+
+            do
+            {
+                name = ConsoleInput.ReadText(Messages.EnterTourName, Messages.EmptyName);
+            }
+            while (!InputValidator.IsValid(() => _tourService.ValidateName(name)));
+
+            string destination;
+
+            do
+            {
+                destination = ConsoleInput.ReadText(Messages.EnterDestination, Messages.EmptyDestination);
+            }
+            while (!InputValidator.IsValid(() => _tourService.ValidateDestination(destination)));
+
+            DateTime startDate;
+
+            do
+            {
+                startDate = ConsoleInput.ReadDate(Messages.EnterStartDate);
+            }
+            while (!InputValidator.IsValid(() => _tourService.ValidateStartDate(startDate)));
+
+            decimal price;
+
+            do
+            {
+                price = ConsoleInput.ReadPrice(Messages.EnterPrice);
+            }
+            while (!InputValidator.IsValid(() => _tourService.ValidatePrice(price)));
+
             int capacity = ConsoleInput.ReadPositiveNumber(Messages.EnterCapacity);
 
             _tourService.Create(name, destination, startDate, price, capacity);
@@ -61,11 +89,45 @@ namespace TourAndBooking.Controllers
             ConsolePrinter.Info(tour.ToInfo());
             ConsolePrinter.Warning(Messages.UpdateHint);
 
-            string? name = ConsoleInput.ReadOptionalText(Messages.EnterTourName);
-            string? destination = ConsoleInput.ReadOptionalText(Messages.EnterDestination);
-            DateTime? startDate = ConsoleInput.ReadOptionalDate(Messages.EnterStartDate);
-            decimal? price = ConsoleInput.ReadOptionalPrice(Messages.EnterPrice);
-            int? capacity = ConsoleInput.ReadOptionalPositiveNumber(Messages.EnterCapacity);
+            string? name;
+
+            do
+            {
+                name = ConsoleInput.ReadOptionalText(Messages.EnterTourName);
+            }
+            while (name != null && !InputValidator.IsValid(() => _tourService.ValidateName(name)));
+
+            string? destination;
+
+            do
+            {
+                destination = ConsoleInput.ReadOptionalText(Messages.EnterDestination);
+            }
+            while (destination != null && !InputValidator.IsValid(() => _tourService.ValidateDestination(destination, id)));
+
+            DateTime? startDate;
+
+            do
+            {
+                startDate = ConsoleInput.ReadOptionalDate(Messages.EnterStartDate);
+            }
+            while (startDate != null && !InputValidator.IsValid(() => _tourService.ValidateStartDate(startDate.Value, tour.StartDate)));
+
+            decimal? price;
+
+            do
+            {
+                price = ConsoleInput.ReadOptionalPrice(Messages.EnterPrice);
+            }
+            while (price != null && !InputValidator.IsValid(() => _tourService.ValidatePrice(price.Value)));
+
+            int? capacity;
+
+            do
+            {
+                capacity = ConsoleInput.ReadOptionalPositiveNumber(Messages.EnterCapacity);
+            }
+            while (capacity != null && !InputValidator.IsValid(() => _tourService.ValidateCapacity(capacity.Value, id)));
 
             if (name == null && destination == null && startDate == null && price == null && capacity == null)
             {

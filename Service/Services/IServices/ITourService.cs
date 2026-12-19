@@ -13,5 +13,10 @@ namespace Service.Services.IServices
         List<Tour> FilterTours(string? destination, decimal? minPrice, decimal? maxPrice, DateTime? startFrom, DateTime? startTo, bool ascending);
         int GetAvailableSeats(int tourId);
         List<MostBookedTour> GetMostBookedTours(int topCount);
+        void ValidateName(string name);
+        void ValidateDestination(string destination, int tourId = 0);
+        void ValidateStartDate(DateTime startDate, DateTime? oldStartDate = null);
+        void ValidatePrice(decimal price);
+        void ValidateCapacity(int capacity, int tourId = 0);
     }
 }

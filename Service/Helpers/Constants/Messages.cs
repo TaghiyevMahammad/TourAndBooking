@@ -29,6 +29,9 @@ namespace Service.Helpers.Constants
         public const string WrongDateRange = "Başlanğıc tarix son tarixdən böyük ola bilməz.";
         public const string TopCountMustBePositive = "Nəticə sayı 0-dan böyük olmalıdır.";
 
+        public const string DestinationCannotChange = "Bu turun aktiv rezervasiyaları var, istiqaməti dəyişmək olmaz.";
+        public const string DuplicateBooking = "Bu müştərinin bu turda artıq aktiv rezervasiyası var. Bir şəxs bir tur üçün yalnız 1 rezervasiya edə bilər.";
+        public const string TourIsFull = "Bu turda boş yer qalmayıb.";
         public const string StartDateInPast = "Turun başlama tarixi keçmiş tarix ola bilməz.";
 
         public const string EmptyFullName = "Ad və soyad boş ola bilməz.";

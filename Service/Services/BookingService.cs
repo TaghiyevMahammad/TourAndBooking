@@ -23,8 +23,9 @@ namespace Service.Services
 
         public void Create(int tourId, string customerName, int seatCount)
         {
-            Validate(customerName, seatCount);
-            CheckSeats(tourId, seatCount, 0);
+            _tourService.GetById(tourId);
+            ValidateCustomerName(customerName, tourId);
+            ValidateSeatCount(tourId, seatCount);
 
             Booking booking = new Booking();
             booking.TourId = tourId;
@@ -45,8 +46,9 @@ namespace Service.Services
                 throw new InvalidValueException(Messages.CancelledBookingCannotChange);
             }
 
-            Validate(customerName, seatCount);
-            CheckSeats(tourId, seatCount, id);
+            _tourService.GetById(tourId);
+            ValidateCustomerName(customerName, tourId, id);
+            ValidateSeatCount(tourId, seatCount, id);
 
             booking.TourId = tourId;
             booking.CustomerName = customerName.Trim();
@@ -120,19 +122,7 @@ namespace Service.Services
             _bookingRepository.Update(booking);
         }
 
-        private void CheckSeats(int tourId, int seatCount, int excludeBookingId)
-        {
-            Tour tour = _tourService.GetById(tourId);
-
-            int availableSeats = tour.Capacity - _bookingRepository.GetActiveSeatCount(tourId, excludeBookingId);
-
-            if (seatCount > availableSeats)
-            {
-                throw new NotEnoughSeatsException(Messages.NotEnoughSeats + availableSeats);
-            }
-        }
-
-        private void Validate(string customerName, int seatCount)
+        public void ValidateCustomerName(string customerName, int tourId, int excludeBookingId = 0)
         {
             if (customerName.IsEmpty())
             {
@@ -149,9 +139,26 @@ namespace Service.Services
                 throw new InvalidValueException(Messages.CustomerNameTooLong);
             }
 
+            if (_bookingRepository.HasActiveBooking(tourId, customerName.Trim(), excludeBookingId))
+            {
+                throw new AlreadyExistsException(Messages.DuplicateBooking);
+            }
+        }
+
+        public void ValidateSeatCount(int tourId, int seatCount, int excludeBookingId = 0)
+        {
             if (seatCount <= 0)
             {
                 throw new InvalidValueException(Messages.SeatCountMustBePositive);
+            }
+
+            Tour tour = _tourService.GetById(tourId);
+
+            int availableSeats = tour.Capacity - _bookingRepository.GetActiveSeatCount(tourId, excludeBookingId);
+
+            if (seatCount > availableSeats)
+            {
+                throw new NotEnoughSeatsException(Messages.NotEnoughSeats + availableSeats);
             }
         }
     }

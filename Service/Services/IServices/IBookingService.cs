@@ -13,5 +13,7 @@ namespace Service.Services.IServices
         List<Booking> SearchBookings(string customerName);
         List<Booking> FilterBookings(BookingStatus? status, DateTime? createdFrom, DateTime? createdTo, bool ascending);
         void CancelBooking(int bookingId);
+        void ValidateCustomerName(string customerName, int tourId, int excludeBookingId = 0);
+        void ValidateSeatCount(int tourId, int seatCount, int excludeBookingId = 0);
     }
 }

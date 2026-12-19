@@ -24,12 +24,11 @@ namespace Service.Services
 
         public void Create(string name, string destination, DateTime startDate, decimal price, int capacity)
         {
-            Validate(name, destination, price, capacity);
-
-            if (startDate.Date < DateTime.Today)
-            {
-                throw new InvalidValueException(Messages.StartDateInPast);
-            }
+            ValidateName(name);
+            ValidateDestination(destination);
+            ValidateStartDate(startDate);
+            ValidatePrice(price);
+            ValidateCapacity(capacity);
 
             Tour tour = new Tour();
             tour.Name = name.Trim();
@@ -45,19 +44,11 @@ namespace Service.Services
         {
             Tour tour = GetById(id);
 
-            Validate(name, destination, price, capacity);
-
-            if (startDate != tour.StartDate && startDate.Date < DateTime.Today)
-            {
-                throw new InvalidValueException(Messages.StartDateInPast);
-            }
-
-            int bookedSeats = _bookingRepository.GetActiveSeatCount(id);
-
-            if (capacity < bookedSeats)
-            {
-                throw new InvalidValueException(Messages.CapacityTooSmall + bookedSeats);
-            }
+            ValidateName(name);
+            ValidateDestination(destination, id);
+            ValidateStartDate(startDate, tour.StartDate);
+            ValidatePrice(price);
+            ValidateCapacity(capacity, id);
 
             tour.Name = name.Trim();
             tour.Destination = destination.Trim();
@@ -139,7 +130,7 @@ namespace Service.Services
             return _tourRepository.GetMostBooked(topCount);
         }
 
-        private void Validate(string name, string destination, decimal price, int capacity)
+        public void ValidateName(string name)
         {
             if (name.IsEmpty())
             {
@@ -155,7 +146,10 @@ namespace Service.Services
             {
                 throw new InvalidValueException(Messages.NameTooLong);
             }
+        }
 
+        public void ValidateDestination(string destination, int tourId = 0)
+        {
             if (destination.IsEmpty())
             {
                 throw new EmptyValueException(Messages.EmptyDestination);
@@ -171,6 +165,36 @@ namespace Service.Services
                 throw new InvalidValueException(Messages.DestinationTooLong);
             }
 
+            if (tourId == 0)
+            {
+                return;
+            }
+
+            Tour tour = GetById(tourId);
+
+            bool isChanged = destination.Trim().ToLower() != tour.Destination.ToLower();
+
+            if (isChanged && _bookingRepository.GetActiveSeatCount(tourId) > 0)
+            {
+                throw new InvalidValueException(Messages.DestinationCannotChange);
+            }
+        }
+
+        public void ValidateStartDate(DateTime startDate, DateTime? oldStartDate = null)
+        {
+            if (startDate == oldStartDate)
+            {
+                return;
+            }
+
+            if (startDate.Date < DateTime.Today)
+            {
+                throw new InvalidValueException(Messages.StartDateInPast);
+            }
+        }
+
+        public void ValidatePrice(decimal price)
+        {
             if (price <= 0)
             {
                 throw new InvalidValueException(Messages.PriceMustBePositive);
@@ -180,10 +204,25 @@ namespace Service.Services
             {
                 throw new InvalidValueException(Messages.PriceTooBig);
             }
+        }
 
+        public void ValidateCapacity(int capacity, int tourId = 0)
+        {
             if (capacity <= 0)
             {
                 throw new InvalidValueException(Messages.CapacityMustBePositive);
+            }
+
+            if (tourId == 0)
+            {
+                return;
+            }
+
+            int bookedSeats = _bookingRepository.GetActiveSeatCount(tourId);
+
+            if (capacity < bookedSeats)
+            {
+                throw new InvalidValueException(Messages.CapacityTooSmall + bookedSeats);
             }
         }
     }

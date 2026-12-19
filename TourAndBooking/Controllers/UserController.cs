@@ -24,7 +24,7 @@ namespace TourAndBooking.Controllers
             {
                 fullName = ConsoleInput.ReadText(Messages.EnterFullName, Messages.EmptyFullName);
 
-                if (IsValid(() => _userService.ValidateFullName(fullName)))
+                if (InputValidator.IsValid(() => _userService.ValidateFullName(fullName)))
                 {
                     break;
                 }
@@ -36,7 +36,7 @@ namespace TourAndBooking.Controllers
             {
                 email = ConsoleInput.ReadText(Messages.EnterEmail, Messages.EmptyEmail);
 
-                if (IsValid(() => _userService.ValidateEmail(email)))
+                if (InputValidator.IsValid(() => _userService.ValidateEmail(email)))
                 {
                     break;
                 }
@@ -48,7 +48,7 @@ namespace TourAndBooking.Controllers
             {
                 password = ConsoleInput.ReadPassword(Messages.EnterPassword);
 
-                if (IsValid(() => _userService.ValidatePassword(password)))
+                if (InputValidator.IsValid(() => _userService.ValidatePassword(password)))
                 {
                     break;
                 }
@@ -60,7 +60,7 @@ namespace TourAndBooking.Controllers
             {
                 confirmPassword = ConsoleInput.ReadPassword(Messages.EnterConfirmPassword);
 
-                if (IsValid(() => _userService.ValidateConfirmPassword(password, confirmPassword)))
+                if (InputValidator.IsValid(() => _userService.ValidateConfirmPassword(password, confirmPassword)))
                 {
                     break;
                 }
@@ -90,29 +90,6 @@ namespace TourAndBooking.Controllers
 
                 return null;
             }
-        }
-
-        private bool IsValid(Action validate)
-        {
-            try
-            {
-                validate();
-                return true;
-            }
-            catch (EmptyValueException ex)
-            {
-                ConsolePrinter.Error(ex.Message);
-            }
-            catch (InvalidValueException ex)
-            {
-                ConsolePrinter.Error(ex.Message);
-            }
-            catch (AlreadyExistsException ex)
-            {
-                ConsolePrinter.Error(ex.Message);
-            }
-
-            return false;
         }
     }
 }
