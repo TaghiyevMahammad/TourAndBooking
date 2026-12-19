@@ -26,6 +26,11 @@ namespace Service.Services
         {
             Validate(name, destination, price, capacity);
 
+            if (startDate.Date < DateTime.Today)
+            {
+                throw new InvalidValueException(Messages.StartDateInPast);
+            }
+
             Tour tour = new Tour();
             tour.Name = name.Trim();
             tour.Destination = destination.Trim();
@@ -41,6 +46,11 @@ namespace Service.Services
             Tour tour = GetById(id);
 
             Validate(name, destination, price, capacity);
+
+            if (startDate != tour.StartDate && startDate.Date < DateTime.Today)
+            {
+                throw new InvalidValueException(Messages.StartDateInPast);
+            }
 
             int bookedSeats = _bookingRepository.GetActiveSeatCount(id);
 
