@@ -43,7 +43,8 @@ namespace Repository.Repositories
 
             if (status != null)
             {
-                query = query.Where(b => b.Status == status);
+                BookingStatus statusValue = status.Value;
+                query = query.Where(b => b.Status == statusValue);
             }
 
             if (createdFrom != null)

@@ -64,16 +64,29 @@ namespace Repository.Repositories
         {
             using AppDbContext context = new AppDbContext();
 
-            return context.Tours
-                .Select(t => new MostBookedTour
+            var results = context.Tours
+                .Select(t => new
                 {
-                    TourName = t.Name,
+                    t.Name,
                     BookedSeats = t.Bookings.Where(b => b.Status == BookingStatus.Active).Sum(b => b.SeatCount)
                 })
                 .Where(r => r.BookedSeats > 0)
                 .OrderByDescending(r => r.BookedSeats)
                 .Take(topCount)
                 .ToList();
+
+            List<MostBookedTour> mostBookedTours = new List<MostBookedTour>();
+
+            foreach (var result in results)
+            {
+                MostBookedTour mostBookedTour = new MostBookedTour();
+                mostBookedTour.TourName = result.Name;
+                mostBookedTour.BookedSeats = result.BookedSeats;
+
+                mostBookedTours.Add(mostBookedTour);
+            }
+
+            return mostBookedTours;
         }
     }
 }
